@@ -360,6 +360,27 @@ class Device {
     });
   }
 
+  /** Uninstalls an app listed by listApps(); the device refuses anything else. */
+  async uninstallApp(
+    name: string,
+    options: CallOptions = {}
+  ): Promise<{ status: Status; response?: synapse.UninstallAppResponse }> {
+    return new Promise((resolve, reject) => {
+      this.rpc.uninstallApp(
+        { name },
+        this.callMetadata,
+        options,
+        (err: ServiceError, res: synapse.UninstallAppResponse) => {
+          if (err) {
+            reject(err);
+            return;
+          }
+          resolve({ status: new Status(), response: res });
+        }
+      );
+    });
+  }
+
   // Pairing
 
   /** Revokes this client's own token on the device. */
