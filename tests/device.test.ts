@@ -105,6 +105,31 @@ describe("Device", () => {
     });
   });
 
+  describe("uninstallApp", () => {
+    it("sends the app name", async () => {
+      device.rpc.uninstallApp = jest.fn((req, metadata, options, callback) => {
+        callback(null, { name: req.name, message: "Uninstalled my-app" });
+      });
+
+      const { response } = await device.uninstallApp("my-app");
+      expect(device.rpc.uninstallApp).toHaveBeenCalledWith(
+        { name: "my-app" },
+        expect.anything(),
+        {},
+        expect.any(Function)
+      );
+      expect(response?.message).toBe("Uninstalled my-app");
+    });
+
+    it("rejects with the device's error", async () => {
+      device.rpc.uninstallApp = jest.fn((req, metadata, options, callback) => {
+        callback(new Error("not an installed app"));
+      });
+
+      await expect(device.uninstallApp("dpkg")).rejects.toThrow("not an installed app");
+    });
+  });
+
   describe("start/stop", () => {
     it("should start device", async () => {
       device.rpc.start = jest.fn((req, metadata, options, callback) => {
